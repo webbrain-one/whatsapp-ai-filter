@@ -4,7 +4,12 @@ import jwt from 'jsonwebtoken'; // You'll need to install this: npm install json
 
 // Ensure you have a JWT secret in your environment variables for production!
 // For development, you can use a placeholder, but NEVER expose it in client-side code.
-const JWT_SECRET = process.env.JWT_SECRET || 'your_super_secret_jwt_key_dev_only'; // CHANGE THIS FOR PROD!
+const JWT_SECRET = process.env.JWT_SECRET || (() => {
+	if (process.env.NODE_ENV === 'production') {
+		throw new Error('JWT_SECRET is not set in production');
+	}
+	return 'your_super_secret_jwt_key_dev_only';
+})();
 
 export async function POST(req: NextRequest) {
 	// 1. Authentication: Verify the JWT token

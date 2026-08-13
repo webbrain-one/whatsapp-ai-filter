@@ -5,7 +5,12 @@ import db from '../../../utils/db'; // Your database utility if needed for more 
 
 // For production, this should be a strong, randomly generated secret
 // stored securely in your environment variables (e.g., on Vercel).
-const JWT_SECRET = process.env.JWT_SECRET || 'your_super_secret_jwt_key_dev_only'; // CHANGE THIS FOR PROD!
+const JWT_SECRET = process.env.JWT_SECRET || (() => {
+	if (process.env.NODE_ENV === 'production') {
+		throw new Error('JWT_SECRET is not set in production');
+	}
+	return 'your_super_secret_jwt_key_dev_only';
+})();
 
 export async function POST(req: NextRequest) {
 	try {
